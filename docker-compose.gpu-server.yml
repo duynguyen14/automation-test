@@ -1,0 +1,42 @@
+# =============================================================================
+# SentinelQA.Runner — 2x RTX 3090 Independent Parallel Workers
+# STRICT ARCHITECTURE: 2 independent workers (GPU 0 & GPU 1), ZERO PCIe Tensor Parallelism.
+# Each worker talks to its own local Ollama/vLLM instance on the same GPU.
+# =============================================================================
+
+services:
+  worker-gpu-0:
+    build: .
+    container_name: sentinelqa-worker-gpu-0
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      CUDA_VISIBLE_DEVICES: "0"
+      WORKER_ID: "worker-gpu-0"
+      GPU_INDEX: "0"
+      SENTINELQA_API_URL: "${SENTINELQA_API_URL:-http://192.168.10.100:5080/api}"
+      SENTINELQA_RUNNER_KEY: "${SENTINELQA_RUNNER_KEY:-SentinelQA-Runner-Dev-Key-ChangeInProd}"
+      LLM_BASE_URL: "${LLM_GPU0_BASE_URL:-http://127.0.0.1:11434/v1}"
+      LLM_API_KEY: "${LLM_API_KEY:-ollama}"
+      LLM_MODEL: "${LLM_MODEL:-qwen2.5:14b-instruct}"
+      SUPPORTED_MODES: "UI_AUTO,AI_AGENT"
+      HEADLESS: "true"
+      RECORD_VIDEO: "true"
+
+  worker-gpu-1:
+    build: .
+    container_name: sentinelqa-worker-gpu-1
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      CUDA_VISIBLE_DEVICES: "1"
+      WORKER_ID: "worker-gpu-1"
+      GPU_INDEX: "1"
+      SENTINELQA_API_URL: "${SENTINELQA_API_URL:-http://192.168.10.100:5080/api}"
+      SENTINELQA_RUNNER_KEY: "${SENTINELQA_RUNNER_KEY:-SentinelQA-Runner-Dev-Key-ChangeInProd}"
+      LLM_BASE_URL: "${LLM_GPU1_BASE_URL:-http://127.0.0.1:11435/v1}"
+      LLM_API_KEY: "${LLM_API_KEY:-ollama}"
+      LLM_MODEL: "${LLM_MODEL:-qwen2.5:14b-instruct}"
+      SUPPORTED_MODES: "UI_AUTO,AI_AGENT"
+      HEADLESS: "true"
+      RECORD_VIDEO: "true"
